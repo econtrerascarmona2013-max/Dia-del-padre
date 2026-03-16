@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feliz Día del Padre</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: sans-serif; background: #f5f5f5; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+ 
+    @keyframes floatIn { from { opacity:0; transform: translateY(-30px); } to { opacity:1; transform: translateY(0); } }
+    @keyframes wiggle { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+    @keyframes confetti { 0% { top: -10%; opacity: 1; } 100% { top: 110%; opacity: 0; } }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    @keyframes photoIn { from { opacity:0; transform: scale(0.8); } to { opacity:1; transform: scale(1); } }
+ 
+    #main { padding: 2rem 1rem; text-align: center; min-height: 500px; position: relative; overflow: hidden; width: 100%; }
+    #confetti-box { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+ 
+    #card {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      animation: floatIn 0.7s ease;
+      position: relative;
+    }
+ 
+    /* --- FOTO --- */
+    #photo-area { margin-bottom: 1.25rem; }
+ 
+    #photo-wrapper {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      margin: 0 auto 0.5rem;
+      border: 3px solid #b5d4f4;
+      overflow: hidden;
+      background: #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    #photo-wrapper:hover { border-color: #378ADD; }
+    #photo-wrapper img { width: 100%; height: 100%; object-fit: cover; animation: photoIn 0.4s ease; display: none; }
+    #photo-placeholder { font-size: 13px; color: #aaa; padding: 0.5rem; line-height: 1.4; }
+    #photo-input { display: none; }
+ 
+    .emoji-dad { font-size: 52px; animation: wiggle 1.5s infinite; display: inline-block; margin-bottom: 0.5rem; }
+    h1 { font-size: 22px; font-weight: 500; color: #111; margin: 0 0 0.5rem; }
+    .subtitle { font-size: 14px; color: #888; margin: 0 0 1.5rem; }
+ 
+    #message-display {
+      background: #f5f5f5;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      font-size: 15px;
+      color: #222;
+      min-height: 60px;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+      animation: pulse 3s infinite;
+    }
+ 
+    .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+ 
+    button {
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background: white;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #f0f0f0; }
+ 
+    #btn-celebrate {
+      font-size: 14px;
+      padding: 10px 24px;
+      border-radius: 10px;
+      background: #e8f1fb;
+      color: #185fa5;
+      border: 1px solid #b5d4f4;
+    }
+    #btn-celebrate:hover { background: #d0e5f8; }
+ 
+    #score-area { margin-top: 1.5rem; font-size: 13px; color: #888; }
+    #count { font-weight: 500; color: #111; }
+ 
+    #photo-hint { font-size: 12px; color: #aaa; margin-top: 4px; }
+  </style>
+</head>
+<body>
+<div id="main">
+  <div id="confetti-box"></div>
+  <div id="card">
+ 
+    <!-- FOTO -->
+    <div id="photo-area">
+      <div id="photo-wrapper" onclick="document.getElementById('photo-input').click()">
+        <span id="photo-placeholder">📷 Añade<br>una foto</span>
+        <img id="photo-img" src="" alt="foto">
+      </div>
+      <input type="file" id="photo-input" accept="image/*" onchange="loadPhoto(event)">
+      <div id="photo-hint">Pulsa el círculo para añadir una foto</div>
+    </div>
+ 
+    <div class="emoji-dad">👨</div>
+    <h1>Feliz Día del Padre</h1>
+    <p class="subtitle">Hecho con cariño (y con código)</p>
+ 
+    <div id="message-display">
+      Papá, gracias por aguantarme todos estos años. Es lo más difícil que has hecho en tu vida y lo sabes.
+    </div>
+ 
+    <div class="btn-row">
+      <button onclick="setMsg(0)">😂 Gracioso</button>
+      <button onclick="setMsg(1)">❤️ Sincero</button>
+      <button onclick="setMsg(2)">🦖 Dinosaurios</button>
+      <button onclick="setMsg(3)">🎮 Gamer</button>
+    </div>
+ 
+    <button id="btn-celebrate" onclick="celebrate()">Celebrar 🎉</button>
+ 
+    <div id="score-area">
+      Has celebrado <span id="count">0</span> veces. Tu padre se lo merece.
+    </div>
+  </div>
+</div>
+ 
+<script>
+/* ---- MENSAJES ---- */
+const pools = [
+  [
+    "Papá, gracias por aguantarme todos estos años. Es lo más difícil que has hecho en tu vida y lo sabes.",
+    "Eres el mejor padre del mundo. Y no lo digo porque me hayas dado WiFi toda mi vida... bueno, sí.",
+    "Papá, sin ti no estaría aquí. Literalmente. Te debo la existencia Y el desayuno de hoy.",
+    "Eres tan resistente como un dinosaurio. Aunque ellos se extinguieron y tú sigues aguantando."
+  ],
+  [
+    "Papá, gracias por estar siempre. Te quiero mucho aunque no lo diga siempre.",
+    "Eres mi ejemplo a seguir. Gracias por todo lo que haces.",
+    "No hay palabras para agradecerte todo. Pero lo intento de todas formas: GRACIAS.",
+    "Eres el papá más molón del universo. Hoy es tu día, disfrútalo."
+  ],
+  [
+    "Eres más grande que un T-Rex y más cariñoso que un Brachiosaurus. ¡Feliz día!",
+    "Si los dinosaurios hubieran tenido padres como tú, igual no se extinguían.",
+    "Papá, tú y yo somos como arqueólogos: siempre encontramos el tiempo para estar juntos.",
+    "Igual que los fósiles, tu amor es eterno. Aunque tú no huelas tan mal."
+  ],
+  [
+    "Papá, en el juego de la vida tú tienes nivel máximo. GG.",
+    "Si fueras un personaje de ARK, serías el boss final: imposible de vencer.",
+    "Eres el único que nunca me hizo game over. Gracias por no poner respawn con coste.",
+    "Player 1 es el mejor. Gracias por enseñarme cómo se juega esto de la vida."
+  ]
+];
+let indices = [0,0,0,0];
+let clicks = 0;
+ 
+function setMsg(pool) {
+  const p = pools[pool];
+  document.getElementById('message-display').textContent = p[indices[pool] % p.length];
+  indices[pool]++;
+}
+ 
+/* ---- FOTO ---- */
+function loadPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = document.getElementById('photo-img');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    document.getElementById('photo-placeholder').style.display = 'none';
+    document.getElementById('photo-hint').textContent = 'Pulsa para cambiar la foto';
+  };
+  reader.readAsDataURL(file);
+}
+ 
+/* ---- SONIDO (Web Audio API) ---- */
+function playFanfare() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const notes = [523, 659, 784, 1047]; // Do Mi Sol Do (acorde mayor)
+  notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
+    gain.gain.setValueAtTime(0, ctx.currentTime + i * 0.12);
+    gain.gain.linearRampToValueAtTime(0.25, ctx.currentTime + i * 0.12 + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.5);
+    osc.start(ctx.currentTime + i * 0.12);
+    osc.stop(ctx.currentTime + i * 0.12 + 0.5);
+  });
+  // Nota final más larga
+  const osc2 = ctx.createOscillator();
+  const gain2 = ctx.createGain();
+  osc2.connect(gain2);
+  gain2.connect(ctx.destination);
+  osc2.type = 'triangle';
+  osc2.frequency.setValueAtTime(1047, ctx.currentTime + 0.55);
+  gain2.gain.setValueAtTime(0.3, ctx.currentTime + 0.55);
+  gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.3);
+  osc2.start(ctx.currentTime + 0.55);
+  osc2.stop(ctx.currentTime + 1.3);
+}
+ 
+/* ---- CONFETTI ---- */
+function launchConfetti() {
+  const box = document.getElementById('confetti-box');
+  const colors = ['#7F77DD','#1D9E75','#D85A30','#378ADD','#BA7517','#D4537E'];
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    const size = Math.random() * 10 + 6;
+    el.style.cssText = `
+      position:absolute;
+      left:${Math.random()*100}%;
+      top:-10%;
+      width:${size}px;
+      height:${size}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      animation:confetti ${Math.random()*2+1.5}s linear forwards;
+      animation-delay:${Math.random()*0.8}s;
+    `;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+}
+ 
+/* ---- CELEBRAR (todo junto) ---- */
+function celebrate() {
+  clicks++;
+  document.getElementById('count').textContent = clicks;
+  launchConfetti();
+  playFanfare();
+}
+</script>
+</body>
+</html>
